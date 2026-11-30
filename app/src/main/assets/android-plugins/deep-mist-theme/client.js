@@ -82,8 +82,8 @@ window.__ModuleLoader__.load({
         dark: "#344154"
       },
       "--dsw-alias-button-ghost-active-border": {
-        light: "#8EA4BF",
-        dark: "#607D9E"
+        light: "#6F88A7",
+        dark: "#7796BD"
       },
       "--dsw-alias-card-fill": {
         light: "#FFFFFF",
@@ -102,8 +102,8 @@ window.__ModuleLoader__.load({
         dark: "#B5C1D0"
       },
       "--dsw-alias-label-tertiary": {
-        light: "#5F7186",
-        dark: "#8E9BAD"
+        light: "#5A6B80",
+        dark: "#AAB8C9"
       },
       "--dsw-alias-label-on-color": {
         light: "#FFFFFF",
