@@ -32,14 +32,15 @@ The product should feel like a polished AI workstation, not a settings launcher 
 
 ### Primary navigation
 
-Use four destinations only:
+Keep the five-destination model already supported by the bundled mobile-layout plugin:
 
-- **对话** — conversation list, current chat, model/effort controls, tool execution.
-- **工作区** — projects, files, terminal, build tasks and artifacts.
-- **扩展** — installed extensions, catalog, toolchains, skills, updates and dependencies.
-- **我的** — runtime status, device capabilities, permissions/security, data protection, appearance and app settings.
+- **会话** — conversation list, current chat, model/effort controls and tool execution.
+- **自动化** — schedules and automation tasks.
+- **插件** — installed extensions, catalog, toolchains, skills, updates and dependencies.
+- **工作台** — projects, files, terminal and build tasks.
+- **设置** — runtime status, device capabilities, permissions/security, data protection and appearance.
 
-The runtime status is a compact, persistent status affordance in the top app chrome, not a fifth bottom-navigation destination.
+Do not add a second native navigation bar over the WebView. The runtime status remains a compact, persistent affordance in the top app chrome, not a separate destination. Keep the five destinations unless usage evidence justifies a later information-architecture change.
 
 ### Secondary structure
 
@@ -359,13 +360,9 @@ Performance:
 
 ## 11. First implementation slice
 
-The first code slice should be limited to:
-- token definitions for native UI and WebView adapter
-- app shell/navigation visual treatment
-- runtime status compact indicator
-- shared surface, section header, settings row and bottom-sheet primitives
+The first code slice is the Web Deep Mist theme adapter only. It changes semantic theme tokens and leaves navigation, chat transport, message rendering, runtime lifecycle, permission dispatch and plugin installation untouched.
 
-Do not alter chat message transport, runtime lifecycle, permission dispatch or plugin installation in this slice. Capture baseline screenshots first; compare after implementation.
+The next layout slice should reuse the already-bundled `@xiaopb/dsh-mobile-layout@0.4.12` Floating (悬浮) preset rather than rebuilding its five-destination navigation, composer, drawers, sheets, IME coordination or back-stack behavior. Any changes to that plugin should be made in its own source repository with its existing tests and compatibility checks, then packed through the established profile-plugin pipeline.
 
 
 ## 12. Verified repository baseline (2026-11-30)
@@ -377,6 +374,8 @@ The first implementation must respect the actual repository structure; the follo
 - The WebView-hosted DSH frontend itself is not present as ordinary HTML/CSS source under `app/src/main/assets`. That directory currently contains a small set of Android compatibility plugins/scripts and catalogs (including `chat-anchor-fallback`, `chat-perf`, `resume-reconnect`), not the complete upstream frontend source tree.
 - Native appearance already has a substantial shared theme system: `colors.xml`, `values-night/colors.xml`, `md3_palettes.xml`, `md3_shapes.xml`, `md3_dimens.xml`, `themes.xml`, `ThemeAccent`, `Accent`, `AccentTint`, and `ContrastColor`.
 - Theme selection already supports system/dynamic color and blue/teal/violet/amber palettes. A new parallel palette or another independent preference store would be a regression.
+- The bundled `vendor/mobile-layout/` artifact is `@xiaopb/dsh-mobile-layout@0.4.12`; it is a user-space profile plugin installed through `ProfilePluginProvisioner`, not a native Activity shell. It already provides Native / Classic / Floating presets, five destinations (会话 / 自动化任务 / 插件 / 工作台 / 设置), a floating composer, drawers, bottom sheets, IME coordination, responsive tablet behavior and accessibility handling.
+- The native `official_mobile_ui` preference currently defaults to `false`; do not silently rewrite existing user preference. Keep the plugin user-manageable and make its Floating preset the recommended layout when the user enables it.
 - Native activities and layouts are numerous; the first slice should not mass-edit them. The host overlay has carefully engineered hit targets, elevation and insets; preserve those constraints.
 
 ### Corrected token implementation rule
@@ -386,12 +385,13 @@ The color values in §3 are **visual targets for evaluation**, not permission to
 ### Corrected implementation boundary
 
 The first UI code slice is now:
-1. audit and document existing native theme roles and the dynamic accent flow;
-2. audit the current WebView plugin injection seam and its lifecycle;
-3. add a narrowly scoped, opt-in visual adapter only if a stable supported seam exists;
-4. polish the native dynamic-island/status overlay only after screenshot baselines and its geometry tests are understood.
+1. preserve the existing native Accent/ThemeAccent/MD3 pipeline;
+2. use the official Web `ctx.theme.overrideTokens()` service rather than CSS selectors;
+3. reuse the existing mobile-layout Floating preset for navigation and touch interactions;
+4. inspect official slots and the mobile-layout source before changing page structure;
+5. polish the native dynamic-island/status overlay only after screenshot baselines and its geometry tests are understood.
 
-Do not implement a native bottom navigation until the upstream DSH frontend navigation is inspected and the intended ownership is clear. Do not inject broad CSS based on guessed DOM selectors.
+Do not implement a second native bottom navigation. Do not inject broad CSS based on guessed DOM selectors.
 
 
 ## 13. First implementation slice: Deep Mist Web theme adapter
@@ -410,6 +410,6 @@ The Android-native theme pipeline remains separate and unchanged in this slice. 
 
 ### Scope and limitations of slice 1
 
-This slice is a **visual foundation**, not the completed UI redesign. It does not yet change navigation, message layout, composer behavior, workspace information architecture, extension cards, or device capability pages. Those surfaces must be redesigned only after their current upstream slots/components and mobile-layout behavior are inspected.
+This slice is a **visual foundation**, not the completed UI redesign. It does not yet change navigation, message layout, composer behavior, workspace information architecture, extension cards, or device capability pages. The bundled mobile-layout plugin already owns most touch-layout behavior; future refinements should extend or configure that plugin instead of duplicating its navigation and gesture machinery.
 
 Because the theme adapter is mounted by the Android compatibility overlay, it is on by default for this Android build. Its implementation uses the official reversible token-layer API; a user-facing appearance toggle is a separate follow-up decision and must not be implemented by writing directly to the profile while the engine is running.
