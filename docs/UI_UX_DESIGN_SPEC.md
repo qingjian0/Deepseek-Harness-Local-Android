@@ -392,3 +392,24 @@ The first UI code slice is now:
 4. polish the native dynamic-island/status overlay only after screenshot baselines and its geometry tests are understood.
 
 Do not implement a native bottom navigation until the upstream DSH frontend navigation is inspected and the intended ownership is clear. Do not inject broad CSS based on guessed DOM selectors.
+
+
+## 13. First implementation slice: Deep Mist Web theme adapter
+
+The first visual implementation is a host compatibility plugin at
+`app/src/main/assets/android-plugins/deep-mist-theme/`.
+
+- It injects the official DSH `theme` service and calls `ctx.theme.overrideTokens()`.
+- It supplies explicit light/dark values for semantic `--dsw-alias-*` tokens.
+- It does not edit React components, depend on generated class names, patch the DOM, or change the persisted light/dark/system preference.
+- The token layer is owned by the plugin lifecycle; disposal restores the upstream theme values.
+- It is registered in the generated Android overlay and deployed beside the other host compatibility plugins.
+- The built-in plugin probe checks its three-file package contract, deployment entry, Web platform declaration, DSH engine floor, and use of the official theme API.
+
+The Android-native theme pipeline remains separate and unchanged in this slice. The native host's existing Accent/ThemeAccent/MD3 resources continue to own native Activities, dialogs, onboarding and the floating status overlay. Do not force the Web palette into native resources or create a second native preference store.
+
+### Scope and limitations of slice 1
+
+This slice is a **visual foundation**, not the completed UI redesign. It does not yet change navigation, message layout, composer behavior, workspace information architecture, extension cards, or device capability pages. Those surfaces must be redesigned only after their current upstream slots/components and mobile-layout behavior are inspected.
+
+Because the theme adapter is mounted by the Android compatibility overlay, it is on by default for this Android build. Its implementation uses the official reversible token-layer API; a user-facing appearance toggle is a separate follow-up decision and must not be implemented by writing directly to the profile while the engine is running.
