@@ -366,3 +366,29 @@ The first code slice should be limited to:
 - shared surface, section header, settings row and bottom-sheet primitives
 
 Do not alter chat message transport, runtime lifecycle, permission dispatch or plugin installation in this slice. Capture baseline screenshots first; compare after implementation.
+
+
+## 12. Verified repository baseline (2026-11-30)
+
+The first implementation must respect the actual repository structure; the following was checked on `dev`:
+
+- The native host main screen is `app/src/main/res/layout/activity_main.xml`: a full-screen WebView with a floating dynamic-island/status overlay and boot splash. It is not currently a four-tab native app shell.
+- The Android host therefore must not grow a second bottom navigation over the DSH Web UI. The four-destination information architecture in §2 describes the **DSH product navigation**, to be implemented in the Web UI layer if/when the upstream frontend provides a supported seam.
+- The WebView-hosted DSH frontend itself is not present as ordinary HTML/CSS source under `app/src/main/assets`. That directory currently contains a small set of Android compatibility plugins/scripts and catalogs (including `chat-anchor-fallback`, `chat-perf`, `resume-reconnect`), not the complete upstream frontend source tree.
+- Native appearance already has a substantial shared theme system: `colors.xml`, `values-night/colors.xml`, `md3_palettes.xml`, `md3_shapes.xml`, `md3_dimens.xml`, `themes.xml`, `ThemeAccent`, `Accent`, `AccentTint`, and `ContrastColor`.
+- Theme selection already supports system/dynamic color and blue/teal/violet/amber palettes. A new parallel palette or another independent preference store would be a regression.
+- Native activities and layouts are numerous; the first slice should not mass-edit them. The host overlay has carefully engineered hit targets, elevation and insets; preserve those constraints.
+
+### Corrected token implementation rule
+
+The color values in §3 are **visual targets for evaluation**, not permission to introduce a second color system. First map the Deep Mist direction onto the existing Material 3 palette/ThemeAccent pipeline. Reuse existing semantic attributes and contrast guards. Only add a new semantic role if a concrete screen needs one and the role cannot be expressed by an existing token. Do not rename or bulk-recolor existing resources in the first slice.
+
+### Corrected implementation boundary
+
+The first UI code slice is now:
+1. audit and document existing native theme roles and the dynamic accent flow;
+2. audit the current WebView plugin injection seam and its lifecycle;
+3. add a narrowly scoped, opt-in visual adapter only if a stable supported seam exists;
+4. polish the native dynamic-island/status overlay only after screenshot baselines and its geometry tests are understood.
+
+Do not implement a native bottom navigation until the upstream DSH frontend navigation is inspected and the intended ownership is clear. Do not inject broad CSS based on guessed DOM selectors.
