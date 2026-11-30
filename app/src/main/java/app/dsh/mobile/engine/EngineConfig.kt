@@ -1742,7 +1742,8 @@ object EngineConfig {
             |# response compression; in practice it produced many bugs (vanishing quick
             |# rail, broken panels), so it is no longer shipped. v1.6.3: the narrow-screen
             |# trio was removed too — upstream dsh-client-ui-layout handles narrow
-            |# viewports natively now. Only chat-perf (pure CSS render relief) remains.
+            |# viewports natively. Remaining entries are narrowly scoped Android
+            |# compatibility adapters; they must not replace upstream product UI.
 
             |""".trimMargin()
 
