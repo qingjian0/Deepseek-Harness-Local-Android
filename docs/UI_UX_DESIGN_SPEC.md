@@ -375,7 +375,8 @@ The first implementation must respect the actual repository structure; the follo
 - Native appearance already has a substantial shared theme system: `colors.xml`, `values-night/colors.xml`, `md3_palettes.xml`, `md3_shapes.xml`, `md3_dimens.xml`, `themes.xml`, `ThemeAccent`, `Accent`, `AccentTint`, and `ContrastColor`.
 - Theme selection already supports system/dynamic color and blue/teal/violet/amber palettes. A new parallel palette or another independent preference store would be a regression.
 - The bundled `vendor/mobile-layout/` artifact is `@xiaopb/dsh-mobile-layout@0.4.12`; it is a user-space profile plugin installed through `ProfilePluginProvisioner`, not a native Activity shell. It already provides Native / Classic / Floating presets, five destinations (会话 / 自动化任务 / 插件 / 工作台 / 设置), a floating composer, drawers, bottom sheets, IME coordination, responsive tablet behavior and accessibility handling.
-- The native `official_mobile_ui` preference currently defaults to `false`; do not silently rewrite existing user preference. Keep the plugin user-manageable and make its Floating preset the recommended layout when the user enables it.
+- Its preset fallback is **Classic (融合)**, not Floating; the Floating preset is an explicit user choice stored as `dshm-layout-preset=v2`. The capsule dock is another optional choice and defaults to transparent.
+- The native `official_mobile_ui` preference currently defaults to `false`; do not silently rewrite existing user preference. Keep the plugin user-manageable and recommend enabling it, then selecting Floating (悬浮) in its own layout selector.
 - Native activities and layouts are numerous; the first slice should not mass-edit them. The host overlay has carefully engineered hit targets, elevation and insets; preserve those constraints.
 
 ### Corrected token implementation rule
