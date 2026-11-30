@@ -4795,14 +4795,15 @@ runCatching { (application as DshApp).supervisor.webUrl() }
         private const val KEY_PAGE_SCALE = "page_scale"
 
         /**
-         * 手机 UI 方案（v1.4.67，宝宝要求）：内置两套竖屏布局插件，用哪个由用户选。
+         * Optional mobile-layout profile plugin.
          *
-         * · false（默认）= 我们自制的 narrow-sidebar / narrow-settings / narrow-rightbar
-         *   三件套。更轻、行为可预期，是长期使用的默认。
-         * · true = 社区插件 @xiaopb/dsh-mobile-layout（「官方推荐手机 UI」）。
-         *   抽屉 / 底部操作条 / 全屏设置页，视觉更接近官方 App。
+         * · false (default): keep the upstream dsh-client-ui-layout responsive behavior.
+         * · true: enable @xiaopb/dsh-mobile-layout from the user-space profile bundle
+         *   (drawer, bottom navigation, floating composer and touch-oriented settings).
          *
-         * 两者互斥：overlay 里按这个开关把另一个标成 disabled，引擎不会同时加载。
+         * ProfilePluginProvisioner uses this value for first-run activation and explicit
+         * app-setting changes. After provisioning, the Web UI plugin manager owns the
+         * user's mounted state; do not force-enable it on later boots.
          */
         private const val KEY_OFFICIAL_MOBILE_UI = "official_mobile_ui"
 

@@ -70,7 +70,7 @@ def skip(name, detail=""):
 cfg = open(CONFIG, encoding="utf-8").read()
 
 # ── A. 宿主兼容层：三件套 + 部署清单 + overlay entry ─────────────────
-CLIENT_PACKAGES = ["chat-perf"]
+CLIENT_PACKAGES = ["chat-perf", "deep-mist-theme"]
 
 for pkg in CLIENT_PACKAGES:
     d = os.path.join(ASSETS, pkg)
@@ -106,6 +106,18 @@ for pkg in CLIENT_PACKAGES:
     check("%s: 声明了 engines.dsh" % pkg,
           "dsh" in (pj.get("engines") or {}),
           "内置插件必须自证兼容的引擎版本，否则升级引擎时无门禁")
+
+# Deep Mist must use the upstream theme service rather than brittle DOM/CSS selectors.
+theme_client = read("app/src/main/assets/android-plugins/deep-mist-theme/client.js")
+check("deep-mist-theme: injects official theme service",
+      'var inject = ["theme"]' in theme_client and
+      "ctx.theme.overrideTokens" in theme_client)
+check("deep-mist-theme: uses paired light/dark alias tokens",
+      "--dsw-alias-bg-base" in theme_client and
+      "light:" in theme_client and "dark:" in theme_client)
+check("deep-mist-theme: does not patch document DOM directly",
+      "querySelector" not in theme_client and
+      "document.documentElement" not in theme_client)
 
 # ── v1.6.3 窄屏三件套已移除（上游 layout 包自带窄屏处理）───────────
 # 断言的是「删干净了」，防止哪天被误加回来与上游打架：
