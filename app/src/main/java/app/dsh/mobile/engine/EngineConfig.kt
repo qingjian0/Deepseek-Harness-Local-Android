@@ -1698,6 +1698,13 @@ object EngineConfig {
             |# An overlay insert would win over the user's own patch layer on every boot
             |# (this layer is applied last), which is exactly the "cannot toggle" bug.
             |
+             |# Deep Mist theme layer: keep the upstream ui-theme runtime and override
+             |# only its documented light/dark alias tokens. No DOM selectors or layout
+             |# rewrites are used; the plugin disposer restores the upstream palette.
+             |- insert:
+             |    - id: android-deep-mist-theme
+             |      name: ./android-plugins/deep-mist-theme/index.js
+             |
             |# Long-session rendering relief (v1.4.5, issue #26 layer 2): give chat
             |# rows outside the viewport content-visibility: auto so the browser can
             |# skip their layout and paint. The engine renders the transcript with a
@@ -1784,6 +1791,7 @@ object EngineConfig {
                 "chat-perf" to listOf("package.json", "index.js", "client.js"),
                 "resume-reconnect" to listOf("package.json", "index.js", "client.js"),
                 "chat-anchor-fallback" to listOf("package.json", "index.js", "client.js"),
+                "deep-mist-theme" to listOf("package.json", "index.js", "client.js"),
             ).forEach { (pkg, files) ->
                 files.forEach { fileName ->
                     val src = ctx.assets.open("android-plugins/$pkg/$fileName")
